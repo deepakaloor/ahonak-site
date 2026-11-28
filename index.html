@@ -319,7 +319,7 @@ dialog[open]{animation:rise .5s cubic-bezier(.2,.7,.2,1)}
     <path class="mute" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/>
   </svg>
 </button>
-<audio id="chant" src="ahonak-chant.mp3" preload="none" loop></audio>
+<audio id="chant" src="ahonak-chant.mp3" preload="metadata" loop playsinline></audio>
 <div class="grain" aria-hidden="true"></div>
 
 <main class="page">
@@ -608,71 +608,59 @@ dialog[open]{animation:rise .5s cubic-bezier(.2,.7,.2,1)}
     warmTimer = setTimeout(function(){ warmTarget = 0; }, 5400);
   });
 
-  /* ---------- the chant ---------- */
+  /* ---------- the chant ----------
+     A plain audio element: it plays through iPhone silent mode and needs no audio graph.
+     Browsers only allow sound after a real tap, click or key, so the first one starts it. */
   var audio = document.getElementById("chant"), btn = document.getElementById("sound");
-  var VOL = .55, actx = null, gain = null, wantSound = true, playing = false, pausedByHide = false;
+  var VOL = 1, wantSound = true, playing = false, pausedByHide = false, fadeRaf = 0;
+  var canFade = (function(){ try { audio.volume = .5; var ok = Math.abs(audio.volume - .5) < .01; audio.volume = 1; return ok; } catch (e) { return false; } })();
   function setState(state){
     btn.classList.remove("idle", "on", "off"); btn.classList.add(state);
     var on = state === "on";
     btn.setAttribute("aria-pressed", on ? "true" : "false");
     btn.setAttribute("aria-label", on ? "Mute the chant" : "Play the chant");
   }
-  function ramp(to, secs){
-    if (gain){
-      var n = actx.currentTime;
-      gain.gain.cancelScheduledValues(n);
-      gain.gain.setValueAtTime(gain.gain.value, n);
-      gain.gain.linearRampToValueAtTime(to, n + secs);
-    } else {
-      var from = audio.volume, t0 = performance.now();
-      (function step(){
-        var k = Math.min(1, (performance.now() - t0) / (secs * 1000));
-        audio.volume = from + (to - from) * k;
-        if (k < 1) requestAnimationFrame(step);
-      })();
-    }
+  function fadeTo(to, secs, done){
+    cancelAnimationFrame(fadeRaf);
+    if (!canFade){ if (done) done(); return; }
+    var from = audio.volume, t0 = performance.now();
+    (function step(){
+      var k = Math.min(1, (performance.now() - t0) / (secs * 1000));
+      audio.volume = Math.max(0, Math.min(1, from + (to - from) * k));
+      if (k < 1) fadeRaf = requestAnimationFrame(step); else if (done) done();
+    })();
   }
-  function wire(){                       /* Web Audio gives a smooth fade on every phone, iPhone included */
-    if (actx) return;
-    var AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return;
-    try {
-      actx = new AC();
-      var src = actx.createMediaElementSource(audio);
-      gain = actx.createGain(); gain.gain.value = 0;
-      src.connect(gain); gain.connect(actx.destination);
-    } catch (e) { actx = null; gain = null; }
+  var gestures = ["click", "keydown", "touchend"];
+  function listen(on){
+    gestures.forEach(function(g){ (on ? document.addEventListener : document.removeEventListener).call(document, g, firstTouch, true); });
   }
-  function startSound(fromGesture){
-    if (fromGesture) wire();
-    if (actx && actx.state === "suspended") actx.resume();
-    if (!gain) audio.volume = 0;
-    var p = audio.play();
-    var ok = function(){ playing = true; setState("on"); ramp(VOL, 3.5); };
-    if (p && p.then) p.then(ok, function(){ playing = false; if (wantSound) setState("idle"); });
-    else ok();
+  function startSound(){
+    audio.muted = false;
+    if (canFade && !playing) audio.volume = 0;
+    var p;
+    try { p = audio.play(); } catch (e) { p = null; }
+    var ok = function(){ playing = true; setState("on"); listen(false); fadeTo(VOL, 3); };
+    var no = function(){ playing = false; if (canFade) audio.volume = VOL; if (wantSound) setState("idle"); };
+    if (p && p.then) p.then(ok, no); else if (!audio.paused) ok(); else no();
   }
   function stopSound(){
-    playing = false; setState("off"); ramp(0, .7);
-    setTimeout(function(){ if (!playing) audio.pause(); }, 750);
+    playing = false; setState("off");
+    fadeTo(0, .6, function(){ if (!playing){ audio.pause(); if (canFade) audio.volume = VOL; } });
   }
   btn.addEventListener("click", function(e){
     e.stopPropagation();
     if (playing){ wantSound = false; stopSound(); }
-    else { wantSound = true; startSound(true); }
+    else { wantSound = true; startSound(); }
   });
   function firstTouch(e){
     if (e.target === btn || btn.contains(e.target)) return;
-    document.removeEventListener("pointerdown", firstTouch, true);
-    document.removeEventListener("keydown", firstTouch, true);
-    if (wantSound && !playing) startSound(true);
+    if (wantSound && !playing) startSound();     /* keeps listening until a gesture the browser accepts */
   }
-  audio.addEventListener("error", function(){ btn.hidden = true; }, { once: true });
+  audio.addEventListener("error", function(){ btn.hidden = true; listen(false); }, { once: true });
   if (audio.getAttribute("src")){
     btn.hidden = false;
-    document.addEventListener("pointerdown", firstTouch, true);
-    document.addEventListener("keydown", firstTouch, true);
-    startSound(false);                   /* most browsers will refuse until the first tap; then the tap starts it */
+    listen(true);
+    startSound();                                  /* most browsers refuse this until the first tap */
   }
 
   /* ---------- about ---------- */
@@ -691,7 +679,7 @@ dialog[open]{animation:rise .5s cubic-bezier(.2,.7,.2,1)}
       if (playing){ pausedByHide = true; audio.pause(); playing = false; }
     } else {
       if (!running){ running = true; last = performance.now(); requestAnimationFrame(frame); }
-      if (pausedByHide && wantSound){ pausedByHide = false; startSound(false); }
+      if (pausedByHide && wantSound){ pausedByHide = false; startSound(); }
     }
   });
   window.addEventListener("resize", resize);
