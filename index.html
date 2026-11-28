@@ -47,7 +47,7 @@ body{
     var(--bg);
   background-attachment:fixed;
 }
-#motes{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 .grain{
   position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.07;
   background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
@@ -74,77 +74,154 @@ body{
 }
 .sub{font-style:italic;font-size:clamp(16px,4.3vw,19px);color:var(--ink-faint);margin-top:.7em;letter-spacing:.02em}
 
-/* the light */
-.altar{
+/* the light, in three dimensions */
+.stage{
   position:relative;width:min(72vw,44svh,400px);aspect-ratio:1/1;flex:none;
-  display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;
-  touch-action:manipulation;
+  perspective:900px;perspective-origin:50% 50%;
 }
-.altar>*{position:absolute;pointer-events:none}
+.altar{
+  position:absolute;inset:0;transform-style:preserve-3d;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  transform:translateY(var(--fy,0px)) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));
+  will-change:transform;
+}
+.layer{position:absolute;pointer-events:none;display:block}
+/* everything behind the seal is gated by where the arcs actually shine, so the gaps stay dark */
+.gate{
+  inset:-60%;
+  -webkit-mask:conic-gradient(from 90deg, rgba(0,0,0,0.295) 2.5deg, rgba(0,0,0,0.208) 7.5deg, rgba(0,0,0,0.124) 12.5deg, rgba(0,0,0,0.071) 17.5deg, rgba(0,0,0,0.033) 22.5deg, rgba(0,0,0,0.010) 27.5deg, rgba(0,0,0,0.000) 32.5deg, rgba(0,0,0,0.000) 37.5deg, rgba(0,0,0,0.000) 42.5deg, rgba(0,0,0,0.010) 47.5deg, rgba(0,0,0,0.045) 52.5deg, rgba(0,0,0,0.071) 57.5deg, rgba(0,0,0,0.124) 62.5deg, rgba(0,0,0,0.138) 67.5deg, rgba(0,0,0,0.222) 72.5deg, rgba(0,0,0,0.281) 77.5deg, rgba(0,0,0,0.355) 82.5deg, rgba(0,0,0,0.461) 87.5deg, rgba(0,0,0,0.586) 92.5deg, rgba(0,0,0,0.745) 97.5deg, rgba(0,0,0,0.923) 102.5deg, rgba(0,0,0,1.000) 107.5deg, rgba(0,0,0,1.000) 112.5deg, rgba(0,0,0,1.000) 117.5deg, rgba(0,0,0,1.000) 122.5deg, rgba(0,0,0,1.000) 127.5deg, rgba(0,0,0,1.000) 132.5deg, rgba(0,0,0,1.000) 137.5deg, rgba(0,0,0,1.000) 142.5deg, rgba(0,0,0,1.000) 147.5deg, rgba(0,0,0,1.000) 152.5deg, rgba(0,0,0,1.000) 157.5deg, rgba(0,0,0,0.907) 162.5deg, rgba(0,0,0,0.713) 167.5deg, rgba(0,0,0,0.554) 172.5deg, rgba(0,0,0,0.400) 177.5deg, rgba(0,0,0,0.251) 182.5deg, rgba(0,0,0,0.152) 187.5deg, rgba(0,0,0,0.071) 192.5deg, rgba(0,0,0,0.021) 197.5deg, rgba(0,0,0,0.010) 202.5deg, rgba(0,0,0,0.010) 207.5deg, rgba(0,0,0,0.000) 212.5deg, rgba(0,0,0,0.033) 217.5deg, rgba(0,0,0,0.045) 222.5deg, rgba(0,0,0,0.084) 227.5deg, rgba(0,0,0,0.097) 232.5deg, rgba(0,0,0,0.152) 237.5deg, rgba(0,0,0,0.194) 242.5deg, rgba(0,0,0,0.237) 247.5deg, rgba(0,0,0,0.325) 252.5deg, rgba(0,0,0,0.385) 257.5deg, rgba(0,0,0,0.477) 262.5deg, rgba(0,0,0,0.586) 267.5deg, rgba(0,0,0,0.713) 272.5deg, rgba(0,0,0,0.858) 277.5deg, rgba(0,0,0,1.000) 282.5deg, rgba(0,0,0,1.000) 287.5deg, rgba(0,0,0,1.000) 292.5deg, rgba(0,0,0,1.000) 297.5deg, rgba(0,0,0,1.000) 302.5deg, rgba(0,0,0,1.000) 307.5deg, rgba(0,0,0,1.000) 312.5deg, rgba(0,0,0,1.000) 317.5deg, rgba(0,0,0,1.000) 322.5deg, rgba(0,0,0,1.000) 327.5deg, rgba(0,0,0,1.000) 332.5deg, rgba(0,0,0,1.000) 337.5deg, rgba(0,0,0,0.858) 342.5deg, rgba(0,0,0,0.713) 347.5deg, rgba(0,0,0,0.570) 352.5deg, rgba(0,0,0,0.431) 357.5deg);mask:conic-gradient(from 90deg, rgba(0,0,0,0.295) 2.5deg, rgba(0,0,0,0.208) 7.5deg, rgba(0,0,0,0.124) 12.5deg, rgba(0,0,0,0.071) 17.5deg, rgba(0,0,0,0.033) 22.5deg, rgba(0,0,0,0.010) 27.5deg, rgba(0,0,0,0.000) 32.5deg, rgba(0,0,0,0.000) 37.5deg, rgba(0,0,0,0.000) 42.5deg, rgba(0,0,0,0.010) 47.5deg, rgba(0,0,0,0.045) 52.5deg, rgba(0,0,0,0.071) 57.5deg, rgba(0,0,0,0.124) 62.5deg, rgba(0,0,0,0.138) 67.5deg, rgba(0,0,0,0.222) 72.5deg, rgba(0,0,0,0.281) 77.5deg, rgba(0,0,0,0.355) 82.5deg, rgba(0,0,0,0.461) 87.5deg, rgba(0,0,0,0.586) 92.5deg, rgba(0,0,0,0.745) 97.5deg, rgba(0,0,0,0.923) 102.5deg, rgba(0,0,0,1.000) 107.5deg, rgba(0,0,0,1.000) 112.5deg, rgba(0,0,0,1.000) 117.5deg, rgba(0,0,0,1.000) 122.5deg, rgba(0,0,0,1.000) 127.5deg, rgba(0,0,0,1.000) 132.5deg, rgba(0,0,0,1.000) 137.5deg, rgba(0,0,0,1.000) 142.5deg, rgba(0,0,0,1.000) 147.5deg, rgba(0,0,0,1.000) 152.5deg, rgba(0,0,0,1.000) 157.5deg, rgba(0,0,0,0.907) 162.5deg, rgba(0,0,0,0.713) 167.5deg, rgba(0,0,0,0.554) 172.5deg, rgba(0,0,0,0.400) 177.5deg, rgba(0,0,0,0.251) 182.5deg, rgba(0,0,0,0.152) 187.5deg, rgba(0,0,0,0.071) 192.5deg, rgba(0,0,0,0.021) 197.5deg, rgba(0,0,0,0.010) 202.5deg, rgba(0,0,0,0.010) 207.5deg, rgba(0,0,0,0.000) 212.5deg, rgba(0,0,0,0.033) 217.5deg, rgba(0,0,0,0.045) 222.5deg, rgba(0,0,0,0.084) 227.5deg, rgba(0,0,0,0.097) 232.5deg, rgba(0,0,0,0.152) 237.5deg, rgba(0,0,0,0.194) 242.5deg, rgba(0,0,0,0.237) 247.5deg, rgba(0,0,0,0.325) 252.5deg, rgba(0,0,0,0.385) 257.5deg, rgba(0,0,0,0.477) 262.5deg, rgba(0,0,0,0.586) 267.5deg, rgba(0,0,0,0.713) 272.5deg, rgba(0,0,0,0.858) 277.5deg, rgba(0,0,0,1.000) 282.5deg, rgba(0,0,0,1.000) 287.5deg, rgba(0,0,0,1.000) 292.5deg, rgba(0,0,0,1.000) 297.5deg, rgba(0,0,0,1.000) 302.5deg, rgba(0,0,0,1.000) 307.5deg, rgba(0,0,0,1.000) 312.5deg, rgba(0,0,0,1.000) 317.5deg, rgba(0,0,0,1.000) 322.5deg, rgba(0,0,0,1.000) 327.5deg, rgba(0,0,0,1.000) 332.5deg, rgba(0,0,0,1.000) 337.5deg, rgba(0,0,0,0.858) 342.5deg, rgba(0,0,0,0.713) 347.5deg, rgba(0,0,0,0.570) 352.5deg, rgba(0,0,0,0.431) 357.5deg);
+}
+.gate.soft{-webkit-mask:conic-gradient(from 90deg, rgba(0,0,0,0.561) 2.5deg, rgba(0,0,0,0.498) 7.5deg, rgba(0,0,0,0.429) 12.5deg, rgba(0,0,0,0.379) 17.5deg, rgba(0,0,0,0.337) 22.5deg, rgba(0,0,0,0.304) 27.5deg, rgba(0,0,0,0.280) 32.5deg, rgba(0,0,0,0.280) 37.5deg, rgba(0,0,0,0.280) 42.5deg, rgba(0,0,0,0.304) 47.5deg, rgba(0,0,0,0.352) 52.5deg, rgba(0,0,0,0.379) 57.5deg, rgba(0,0,0,0.429) 62.5deg, rgba(0,0,0,0.441) 67.5deg, rgba(0,0,0,0.508) 72.5deg, rgba(0,0,0,0.550) 77.5deg, rgba(0,0,0,0.601) 82.5deg, rgba(0,0,0,0.668) 87.5deg, rgba(0,0,0,0.742) 92.5deg, rgba(0,0,0,0.830) 97.5deg, rgba(0,0,0,0.923) 102.5deg, rgba(0,0,0,1.000) 107.5deg, rgba(0,0,0,1.000) 112.5deg, rgba(0,0,0,1.000) 117.5deg, rgba(0,0,0,1.000) 122.5deg, rgba(0,0,0,1.000) 127.5deg, rgba(0,0,0,1.000) 132.5deg, rgba(0,0,0,1.000) 137.5deg, rgba(0,0,0,1.000) 142.5deg, rgba(0,0,0,1.000) 147.5deg, rgba(0,0,0,1.000) 152.5deg, rgba(0,0,0,0.980) 157.5deg, rgba(0,0,0,0.915) 162.5deg, rgba(0,0,0,0.813) 167.5deg, rgba(0,0,0,0.724) 172.5deg, rgba(0,0,0,0.630) 177.5deg, rgba(0,0,0,0.530) 182.5deg, rgba(0,0,0,0.453) 187.5deg, rgba(0,0,0,0.379) 192.5deg, rgba(0,0,0,0.321) 197.5deg, rgba(0,0,0,0.304) 202.5deg, rgba(0,0,0,0.304) 207.5deg, rgba(0,0,0,0.280) 212.5deg, rgba(0,0,0,0.337) 217.5deg, rgba(0,0,0,0.352) 222.5deg, rgba(0,0,0,0.392) 227.5deg, rgba(0,0,0,0.405) 232.5deg, rgba(0,0,0,0.453) 237.5deg, rgba(0,0,0,0.487) 242.5deg, rgba(0,0,0,0.519) 247.5deg, rgba(0,0,0,0.581) 252.5deg, rgba(0,0,0,0.620) 257.5deg, rgba(0,0,0,0.678) 262.5deg, rgba(0,0,0,0.742) 267.5deg, rgba(0,0,0,0.813) 272.5deg, rgba(0,0,0,0.890) 277.5deg, rgba(0,0,0,0.980) 282.5deg, rgba(0,0,0,1.000) 287.5deg, rgba(0,0,0,1.000) 292.5deg, rgba(0,0,0,1.000) 297.5deg, rgba(0,0,0,1.000) 302.5deg, rgba(0,0,0,1.000) 307.5deg, rgba(0,0,0,1.000) 312.5deg, rgba(0,0,0,1.000) 317.5deg, rgba(0,0,0,1.000) 322.5deg, rgba(0,0,0,1.000) 327.5deg, rgba(0,0,0,1.000) 332.5deg, rgba(0,0,0,0.964) 337.5deg, rgba(0,0,0,0.890) 342.5deg, rgba(0,0,0,0.813) 347.5deg, rgba(0,0,0,0.733) 352.5deg, rgba(0,0,0,0.649) 357.5deg);mask:conic-gradient(from 90deg, rgba(0,0,0,0.561) 2.5deg, rgba(0,0,0,0.498) 7.5deg, rgba(0,0,0,0.429) 12.5deg, rgba(0,0,0,0.379) 17.5deg, rgba(0,0,0,0.337) 22.5deg, rgba(0,0,0,0.304) 27.5deg, rgba(0,0,0,0.280) 32.5deg, rgba(0,0,0,0.280) 37.5deg, rgba(0,0,0,0.280) 42.5deg, rgba(0,0,0,0.304) 47.5deg, rgba(0,0,0,0.352) 52.5deg, rgba(0,0,0,0.379) 57.5deg, rgba(0,0,0,0.429) 62.5deg, rgba(0,0,0,0.441) 67.5deg, rgba(0,0,0,0.508) 72.5deg, rgba(0,0,0,0.550) 77.5deg, rgba(0,0,0,0.601) 82.5deg, rgba(0,0,0,0.668) 87.5deg, rgba(0,0,0,0.742) 92.5deg, rgba(0,0,0,0.830) 97.5deg, rgba(0,0,0,0.923) 102.5deg, rgba(0,0,0,1.000) 107.5deg, rgba(0,0,0,1.000) 112.5deg, rgba(0,0,0,1.000) 117.5deg, rgba(0,0,0,1.000) 122.5deg, rgba(0,0,0,1.000) 127.5deg, rgba(0,0,0,1.000) 132.5deg, rgba(0,0,0,1.000) 137.5deg, rgba(0,0,0,1.000) 142.5deg, rgba(0,0,0,1.000) 147.5deg, rgba(0,0,0,1.000) 152.5deg, rgba(0,0,0,0.980) 157.5deg, rgba(0,0,0,0.915) 162.5deg, rgba(0,0,0,0.813) 167.5deg, rgba(0,0,0,0.724) 172.5deg, rgba(0,0,0,0.630) 177.5deg, rgba(0,0,0,0.530) 182.5deg, rgba(0,0,0,0.453) 187.5deg, rgba(0,0,0,0.379) 192.5deg, rgba(0,0,0,0.321) 197.5deg, rgba(0,0,0,0.304) 202.5deg, rgba(0,0,0,0.304) 207.5deg, rgba(0,0,0,0.280) 212.5deg, rgba(0,0,0,0.337) 217.5deg, rgba(0,0,0,0.352) 222.5deg, rgba(0,0,0,0.392) 227.5deg, rgba(0,0,0,0.405) 232.5deg, rgba(0,0,0,0.453) 237.5deg, rgba(0,0,0,0.487) 242.5deg, rgba(0,0,0,0.519) 247.5deg, rgba(0,0,0,0.581) 252.5deg, rgba(0,0,0,0.620) 257.5deg, rgba(0,0,0,0.678) 262.5deg, rgba(0,0,0,0.742) 267.5deg, rgba(0,0,0,0.813) 272.5deg, rgba(0,0,0,0.890) 277.5deg, rgba(0,0,0,0.980) 282.5deg, rgba(0,0,0,1.000) 287.5deg, rgba(0,0,0,1.000) 292.5deg, rgba(0,0,0,1.000) 297.5deg, rgba(0,0,0,1.000) 302.5deg, rgba(0,0,0,1.000) 307.5deg, rgba(0,0,0,1.000) 312.5deg, rgba(0,0,0,1.000) 317.5deg, rgba(0,0,0,1.000) 322.5deg, rgba(0,0,0,1.000) 327.5deg, rgba(0,0,0,1.000) 332.5deg, rgba(0,0,0,0.964) 337.5deg, rgba(0,0,0,0.890) 342.5deg, rgba(0,0,0,0.813) 347.5deg, rgba(0,0,0,0.733) 352.5deg, rgba(0,0,0,0.649) 357.5deg)}
+.rays-z{transform:translateZ(-90px) scale(1.1)}
 .rays,.rays::after{
-  inset:-48%;border-radius:50%;mix-blend-mode:screen;
+  position:absolute;inset:5.45%;border-radius:50%;
   -webkit-mask:radial-gradient(circle closest-side, rgba(0,0,0,0) 37%, #000 45%, rgba(0,0,0,.45) 60%, rgba(0,0,0,0) 82%);
           mask:radial-gradient(circle closest-side, rgba(0,0,0,0) 37%, #000 45%, rgba(0,0,0,.45) 60%, rgba(0,0,0,0) 82%);
 }
 .rays{
-  opacity:calc(.34 + .3*var(--b) + .36*var(--warm));
+  opacity:calc(.42 + .3*var(--b) + .4*var(--warm));
   background:conic-gradient(from 8deg,
-    rgba(255,200,130,0) 0deg, rgba(255,200,130,.14) 3deg, rgba(255,200,130,0) 7deg,
-    rgba(255,200,130,0) 24deg, rgba(255,200,130,.08) 27deg, rgba(255,200,130,0) 33deg,
-    rgba(255,200,130,0) 51deg, rgba(255,200,130,.17) 53deg, rgba(255,200,130,0) 56deg,
-    rgba(255,200,130,0) 79deg, rgba(255,200,130,.07) 84deg, rgba(255,200,130,0) 92deg,
-    rgba(255,200,130,0) 113deg, rgba(255,200,130,.13) 116deg, rgba(255,200,130,0) 120deg,
-    rgba(255,200,130,0) 141deg, rgba(255,200,130,.09) 146deg, rgba(255,200,130,0) 151deg,
-    rgba(255,200,130,0) 172deg, rgba(255,200,130,.15) 175deg, rgba(255,200,130,0) 178deg,
-    rgba(255,200,130,0) 199deg, rgba(255,200,130,.06) 205deg, rgba(255,200,130,0) 214deg,
-    rgba(255,200,130,0) 232deg, rgba(255,200,130,.14) 235deg, rgba(255,200,130,0) 239deg,
-    rgba(255,200,130,0) 258deg, rgba(255,200,130,.08) 262deg, rgba(255,200,130,0) 268deg,
-    rgba(255,200,130,0) 287deg, rgba(255,200,130,.16) 289deg, rgba(255,200,130,0) 292deg,
-    rgba(255,200,130,0) 311deg, rgba(255,200,130,.07) 316deg, rgba(255,200,130,0) 323deg,
-    rgba(255,200,130,0) 338deg, rgba(255,200,130,.12) 342deg, rgba(255,200,130,0) 346deg,
+    rgba(255,200,130,0) 0deg, rgba(255,200,130,.16) 3deg, rgba(255,200,130,0) 7deg,
+    rgba(255,200,130,0) 24deg, rgba(255,200,130,.09) 27deg, rgba(255,200,130,0) 33deg,
+    rgba(255,200,130,0) 51deg, rgba(255,200,130,.19) 53deg, rgba(255,200,130,0) 56deg,
+    rgba(255,200,130,0) 79deg, rgba(255,200,130,.08) 84deg, rgba(255,200,130,0) 92deg,
+    rgba(255,200,130,0) 113deg, rgba(255,200,130,.15) 116deg, rgba(255,200,130,0) 120deg,
+    rgba(255,200,130,0) 141deg, rgba(255,200,130,.1) 146deg, rgba(255,200,130,0) 151deg,
+    rgba(255,200,130,0) 172deg, rgba(255,200,130,.17) 175deg, rgba(255,200,130,0) 178deg,
+    rgba(255,200,130,0) 199deg, rgba(255,200,130,.07) 205deg, rgba(255,200,130,0) 214deg,
+    rgba(255,200,130,0) 232deg, rgba(255,200,130,.16) 235deg, rgba(255,200,130,0) 239deg,
+    rgba(255,200,130,0) 258deg, rgba(255,200,130,.09) 262deg, rgba(255,200,130,0) 268deg,
+    rgba(255,200,130,0) 287deg, rgba(255,200,130,.18) 289deg, rgba(255,200,130,0) 292deg,
+    rgba(255,200,130,0) 311deg, rgba(255,200,130,.08) 316deg, rgba(255,200,130,0) 323deg,
+    rgba(255,200,130,0) 338deg, rgba(255,200,130,.13) 342deg, rgba(255,200,130,0) 346deg,
     rgba(255,200,130,0) 360deg);
   animation:turn 190s linear infinite;
 }
 .rays::after{
-  content:"";position:absolute;inset:0;
+  content:"";inset:0;
   background:conic-gradient(from 31deg,
-    rgba(255,226,190,0) 0deg, rgba(255,226,190,.07) 4deg, rgba(255,226,190,0) 9deg,
-    rgba(255,226,190,0) 61deg, rgba(255,232,200,.09) 64deg, rgba(255,232,200,0) 68deg,
-    rgba(255,232,200,0) 97deg, rgba(255,232,200,.06) 103deg, rgba(255,232,200,0) 110deg,
-    rgba(255,232,200,0) 155deg, rgba(255,226,190,.08) 158deg, rgba(255,226,190,0) 162deg,
-    rgba(255,226,190,0) 209deg, rgba(255,232,200,.07) 214deg, rgba(255,232,200,0) 220deg,
-    rgba(255,232,200,0) 266deg, rgba(255,232,200,.1) 268deg, rgba(255,232,200,0) 271deg,
-    rgba(255,232,200,0) 318deg, rgba(255,226,190,.06) 324deg, rgba(255,226,190,0) 331deg,
+    rgba(255,226,190,0) 0deg, rgba(255,226,190,.08) 4deg, rgba(255,226,190,0) 9deg,
+    rgba(255,226,190,0) 61deg, rgba(255,232,200,.1) 64deg, rgba(255,232,200,0) 68deg,
+    rgba(255,232,200,0) 97deg, rgba(255,232,200,.07) 103deg, rgba(255,232,200,0) 110deg,
+    rgba(255,232,200,0) 155deg, rgba(255,226,190,.09) 158deg, rgba(255,226,190,0) 162deg,
+    rgba(255,226,190,0) 209deg, rgba(255,232,200,.08) 214deg, rgba(255,232,200,0) 220deg,
+    rgba(255,232,200,0) 266deg, rgba(255,232,200,.11) 268deg, rgba(255,232,200,0) 271deg,
+    rgba(255,232,200,0) 318deg, rgba(255,226,190,.07) 324deg, rgba(255,226,190,0) 331deg,
     rgba(255,226,190,0) 360deg);
   animation:turn 260s linear infinite reverse;
 }
 @keyframes turn{to{transform:rotate(360deg)}}
-.halo{
-  inset:-16%;border-radius:50%;
-  background:radial-gradient(circle closest-side, rgba(255,170,80,.0) 0%, rgba(255,170,80,.015) 48%, rgba(255,160,70,.17) 66%, rgba(255,150,60,.07) 82%, rgba(255,150,60,0) 100%);
-  transform:scale(calc(.96 + .06*var(--b)));
-  opacity:calc(.62 + .38*var(--b));
+/* far glow: the seal's own light, blurred wide */
+.glow-far{
+  inset:-18.18%;width:136.36%;height:136.36%;max-width:none;
+  transform:translateZ(-45px) scale(calc(1.04 + .07*var(--b) + .05*var(--warm)));
+  opacity:calc(.26 + .26*var(--b) + .34*var(--warm) + 2*var(--f));
 }
-.halo::after{
-  content:"";position:absolute;inset:0;border-radius:50%;
-  background:radial-gradient(circle closest-side, rgba(255,226,170,.03) 0%, rgba(255,200,120,.04) 50%, rgba(255,190,110,.28) 66%, rgba(255,180,100,0) 92%);
-  opacity:var(--warm);
+/* corona: flame-like light that shimmers outside the circle */
+.corona-z{transform:translateZ(-22px)}
+.corona,.corona::before,.corona::after{position:absolute;border-radius:50%}
+.corona{
+  inset:13.64%;
+  opacity:calc(.38 + .24*var(--b) + .5*var(--warm));
+  -webkit-mask:radial-gradient(circle closest-side, rgba(0,0,0,0) 47%, #000 52.5%, rgba(0,0,0,.5) 62%, rgba(0,0,0,0) 86%);
+          mask:radial-gradient(circle closest-side, rgba(0,0,0,0) 47%, #000 52.5%, rgba(0,0,0,.5) 62%, rgba(0,0,0,0) 86%);
 }
-.seal-wrap{inset:0;display:block}
+.corona::before,.corona::after{content:"";inset:0}
+.corona::before{
+  background:conic-gradient(from 0deg,
+    rgba(255,170,70,.0) 0deg, rgba(255,190,90,.55) 5deg, rgba(255,170,70,.05) 11deg, rgba(255,210,120,.4) 17deg, rgba(255,170,70,0) 24deg,
+    rgba(255,170,70,.0) 31deg, rgba(255,200,110,.5) 38deg, rgba(255,170,70,.08) 44deg, rgba(255,220,150,.35) 49deg, rgba(255,170,70,0) 57deg,
+    rgba(255,170,70,.0) 66deg, rgba(255,190,90,.45) 70deg, rgba(255,170,70,0) 78deg, rgba(255,210,130,.5) 85deg, rgba(255,170,70,0) 93deg,
+    rgba(255,170,70,.0) 101deg, rgba(255,196,100,.55) 106deg, rgba(255,170,70,.06) 113deg, rgba(255,220,150,.3) 119deg, rgba(255,170,70,0) 126deg,
+    rgba(255,170,70,.0) 134deg, rgba(255,190,90,.5) 141deg, rgba(255,170,70,0) 149deg, rgba(255,206,120,.42) 157deg, rgba(255,170,70,0) 165deg,
+    rgba(255,170,70,.0) 172deg, rgba(255,200,110,.55) 178deg, rgba(255,170,70,.05) 186deg, rgba(255,220,150,.36) 193deg, rgba(255,170,70,0) 200deg,
+    rgba(255,170,70,.0) 209deg, rgba(255,190,90,.48) 214deg, rgba(255,170,70,0) 222deg, rgba(255,210,130,.5) 229deg, rgba(255,170,70,0) 237deg,
+    rgba(255,170,70,.0) 245deg, rgba(255,196,100,.52) 251deg, rgba(255,170,70,.06) 258deg, rgba(255,220,150,.32) 264deg, rgba(255,170,70,0) 271deg,
+    rgba(255,170,70,.0) 280deg, rgba(255,190,90,.5) 286deg, rgba(255,170,70,0) 294deg, rgba(255,206,120,.44) 301deg, rgba(255,170,70,0) 309deg,
+    rgba(255,170,70,.0) 317deg, rgba(255,200,110,.52) 323deg, rgba(255,170,70,.05) 331deg, rgba(255,220,150,.36) 338deg, rgba(255,170,70,0) 346deg,
+    rgba(255,170,70,.0) 352deg, rgba(255,190,90,.3) 356deg, rgba(255,170,70,0) 360deg);
+  animation:turn 74s linear infinite;
+}
+.corona::after{
+  background:conic-gradient(from 13deg,
+    rgba(255,150,60,0) 0deg, rgba(255,176,84,.4) 9deg, rgba(255,150,60,0) 19deg,
+    rgba(255,150,60,0) 41deg, rgba(255,186,96,.46) 47deg, rgba(255,150,60,0) 58deg,
+    rgba(255,150,60,0) 83deg, rgba(255,176,84,.36) 91deg, rgba(255,150,60,0) 99deg,
+    rgba(255,150,60,0) 124deg, rgba(255,190,100,.5) 131deg, rgba(255,150,60,0) 140deg,
+    rgba(255,150,60,0) 163deg, rgba(255,176,84,.4) 170deg, rgba(255,150,60,0) 181deg,
+    rgba(255,150,60,0) 203deg, rgba(255,186,96,.44) 211deg, rgba(255,150,60,0) 219deg,
+    rgba(255,150,60,0) 244deg, rgba(255,176,84,.38) 250deg, rgba(255,150,60,0) 262deg,
+    rgba(255,150,60,0) 285deg, rgba(255,190,100,.48) 293deg, rgba(255,150,60,0) 301deg,
+    rgba(255,150,60,0) 326deg, rgba(255,176,84,.4) 333deg, rgba(255,150,60,0) 343deg,
+    rgba(255,150,60,0) 360deg);
+  animation:turn 113s linear infinite reverse;
+}
+/* near glow hugs the arcs */
+.glow-near{
+  inset:-18.18%;width:136.36%;height:136.36%;max-width:none;
+  transform:translateZ(-8px) scale(calc(1 + .015*var(--b)));
+  opacity:calc(.34 + .3*var(--b) + .4*var(--warm) + 1.6*var(--f));
+}
+.seal-wrap{inset:0;transform:translateZ(0)}
 .seal{
   display:block;width:100%;height:100%;
-  transform:scale(calc(.985 + .03*var(--b)));
-  filter:brightness(calc(.88 + .2*var(--b) + .32*var(--warm) + var(--f)));
+  transform:scale(calc(.988 + .02*var(--b)));
+  filter:brightness(calc(.9 + .16*var(--b) + .3*var(--warm) + var(--f)));
 }
 .ripple{
-  width:80%;aspect-ratio:1/1;border-radius:50%;
+  position:absolute;left:10%;top:10%;
+  width:80%;aspect-ratio:1/1;border-radius:50%;pointer-events:none;
   border:1px solid rgba(255,210,150,.42);
   box-shadow:0 0 14px rgba(255,180,100,.18), inset 0 0 14px rgba(255,180,100,.1);
   animation:ripple 5.6s cubic-bezier(.16,.6,.3,1) forwards;
 }
 .ripple.warm{border-color:rgba(255,226,180,.66);box-shadow:0 0 20px rgba(255,196,120,.3), inset 0 0 14px rgba(255,206,150,.16);animation-name:ripple-far;animation-duration:6.4s}
-@keyframes ripple{from{transform:scale(.99);opacity:.55}to{transform:scale(1.75);opacity:0}}
-@keyframes ripple-far{from{transform:scale(.99);opacity:.85}to{transform:scale(2.3);opacity:0}}
+@keyframes ripple{from{transform:translateZ(4px) scale(.99);opacity:.5}to{transform:translateZ(4px) scale(1.75);opacity:0}}
+@keyframes ripple-far{from{transform:translateZ(4px) scale(.99);opacity:.85}to{transform:translateZ(4px) scale(2.3);opacity:0}}
+
+/* the chant */
+.sound{
+  position:fixed;z-index:5;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));
+  width:46px;height:46px;border-radius:50%;display:grid;place-items:center;cursor:pointer;
+  color:rgba(255,226,186,.92);background:rgba(22,15,9,.5);
+  border:1px solid rgba(255,214,160,.34);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  transition:border-color .5s,box-shadow .5s,opacity .8s;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
+}
+.sound[hidden]{display:none}
+.sound svg{width:22px;height:22px;overflow:visible}
+.sound .wave{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;transform-origin:8px 12px;opacity:0}
+.sound .mute{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;opacity:0;transition:opacity .4s}
+.sound.idle,.sound.on{box-shadow:0 0 0 0 rgba(255,196,120,.0)}
+.sound.idle .wave,.sound.on .wave{animation:wave 1.8s ease-in-out infinite}
+.sound.idle .w2,.sound.on .w2{animation-delay:.22s}
+.sound.idle .w3,.sound.on .w3{animation-delay:.44s}
+.sound.idle{animation:invite 3.2s ease-in-out infinite}
+.sound.idle .wave{animation-duration:2.6s}
+.sound.off .mute{opacity:1}
+.sound:hover,.sound:focus-visible{border-color:rgba(255,226,186,.7)}
+@keyframes wave{0%,100%{opacity:.15;transform:scale(.9)}45%{opacity:1;transform:scale(1.06)}}
+@keyframes invite{0%,100%{box-shadow:0 0 0 0 rgba(255,196,120,0)}50%{box-shadow:0 0 0 7px rgba(255,196,120,.12)}}
 
 /* words */
 .word{display:grid;gap:.6em;max-width:30em}
@@ -216,7 +293,7 @@ dialog[open]{animation:rise .5s cubic-bezier(.2,.7,.2,1)}
 
 /* arrival */
 .rv{opacity:0;animation:rise 1.8s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:var(--d,0s)}
-.altar.rv{animation:bloom 3.2s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:var(--d,0s)}
+.stage.rv{animation:bloom 3.2s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:var(--d,0s)}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes bloom{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:none}}
 
@@ -224,13 +301,25 @@ dialog[open]{animation:rise .5s cubic-bezier(.2,.7,.2,1)}
   .page{gap:26px;padding-top:48px}
 }
 @media (prefers-reduced-motion:reduce){
-  .rv,.altar.rv{animation-duration:.01s;animation-delay:0s}
-  .rays,.rays::after{animation:none}
+  .rv,.stage.rv{animation-duration:.01s;animation-delay:0s}
+  .rays,.rays::after,.corona::before,.corona::after{animation:none}
+  .sound .wave,.sound.idle{animation:none}
+  .sound.idle .wave,.sound.on .wave{opacity:.8}
 }
 </style>
 </head>
 <body>
-<canvas id="motes" aria-hidden="true"></canvas>
+<canvas id="sky" aria-hidden="true"></canvas>
+<button class="sound idle" id="sound" type="button" aria-label="Play the chant" aria-pressed="false" hidden>
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M3.5 9.2h3.2l4.8-4v13.6l-4.8-4H3.5z" fill="currentColor"/>
+    <path class="wave w1" d="M14.6 9.6a3.4 3.4 0 0 1 0 4.8"/>
+    <path class="wave w2" d="M17.1 7.1a7 7 0 0 1 0 9.8"/>
+    <path class="wave w3" d="M19.6 4.6a10.5 10.5 0 0 1 0 14.8"/>
+    <path class="mute" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/>
+  </svg>
+</button>
+<audio id="chant" preload="none" loop></audio>
 <div class="grain" aria-hidden="true"></div>
 
 <main class="page">
@@ -239,13 +328,17 @@ dialog[open]{animation:rise .5s cubic-bezier(.2,.7,.2,1)}
     <p class="sub">The Living Way of Ahon</p>
   </header>
 
-  <div class="altar rv" id="altar" style="--d:.5s" role="img" aria-label="The Open Seal of Ahonak">
-    <div class="rays"></div>
-    <div class="halo"></div>
-    <picture class="seal-wrap">
-      <source srcset="ahonak-seal.webp" type="image/webp">
-      <img class="seal" src="ahonak-seal.png" alt="" width="660" height="660" decoding="async" fetchpriority="high">
-    </picture>
+  <div class="stage rv" style="--d:.5s">
+    <div class="altar" id="altar" role="img" aria-label="The Open Seal of Ahonak">
+      <div class="layer gate soft rays-z"><div class="rays"></div></div>
+      <img class="layer glow-far" src="seal-glow-far.webp" alt="" width="900" height="900" decoding="async">
+      <div class="layer gate corona-z"><div class="corona"></div></div>
+      <img class="layer glow-near" src="seal-glow-near.webp" alt="" width="900" height="900" decoding="async">
+      <picture class="layer seal-wrap">
+        <source srcset="ahonak-seal.webp" type="image/webp">
+        <img class="seal" src="ahonak-seal.png" alt="" width="660" height="660" decoding="async" fetchpriority="high">
+      </picture>
+    </div>
   </div>
 
   <section class="word">
@@ -295,9 +388,176 @@ dialog[open]{animation:rise .5s cubic-bezier(.2,.7,.2,1)}
   var root = document.documentElement;
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   var altar = document.getElementById("altar");
-  var BREATH = 8000;           /* one breath every eight seconds */
+  var ARC = [0.22, 0.16, 0.1, 0.06, 0.03, 0.01, 0.0, 0.0, 0.0, 0.01, 0.04, 0.06, 0.1, 0.11, 0.17, 0.21, 0.26, 0.33, 0.41, 0.51, 0.62, 0.73, 0.82, 0.89, 0.95, 0.96, 0.95, 0.93, 0.91, 0.82, 0.76, 0.69, 0.61, 0.49, 0.39, 0.29, 0.19, 0.12, 0.06, 0.02, 0.01, 0.01, 0.0, 0.03, 0.04, 0.07, 0.08, 0.12, 0.15, 0.18, 0.24, 0.28, 0.34, 0.41, 0.49, 0.58, 0.69, 0.78, 0.89, 0.95, 0.99, 1.0, 0.98, 0.95, 0.9, 0.83, 0.76, 0.67, 0.58, 0.49, 0.4, 0.31];          /* how brightly the seal shines, every 5 degrees from 3 o'clock, clockwise */
+  var ARC_R = 0.3977;                 /* circle radius as a share of the seal's width */
+
+  var BREATH = 8000;                  /* one breath every eight seconds */
   var warm = 0, warmTarget = 0, warmTimer = null;
-  var lastPhase = 0, last = performance.now(), running = true, started = performance.now();
+  var lastPhase = 0, last = performance.now(), started = performance.now(), running = true;
+
+  /* ---------- where the seal is on screen ---------- */
+  var ring = { x: 0, y: 0, r: 0 }, ringAt = 0;
+  function measure(now){
+    if (now - ringAt < 400) return;
+    ringAt = now;
+    var b = altar.getBoundingClientRect();
+    ring.x = b.left + b.width / 2; ring.y = b.top + b.height / 2; ring.r = b.width * ARC_R;
+  }
+  function arcAngle(){            /* pick a point on the circle, weighted by how bright the arc is there */
+    for (var i = 0; i < 12; i++){
+      var k = Math.floor(Math.random() * ARC.length);
+      if (Math.random() < ARC[k]) return (k * 5 + Math.random() * 5) * Math.PI / 180;
+    }
+    return (300 + Math.random() * 20) * Math.PI / 180;
+  }
+
+  /* ---------- sky ---------- */
+  var cv = document.getElementById("sky"), ctx = cv.getContext("2d");
+  var W = 0, H = 0, dpr = 1, F = 1, dust = [], stars = [], embers = [], sparks = [];
+  function sprite(rgb){
+    var s = document.createElement("canvas"); s.width = s.height = 64;
+    var c = s.getContext("2d"), g = c.createRadialGradient(32, 32, 0, 32, 32, 32);
+    g.addColorStop(0, "rgba(" + rgb + ",1)");
+    g.addColorStop(.18, "rgba(" + rgb + ",.75)");
+    g.addColorStop(.45, "rgba(" + rgb + ",.16)");
+    g.addColorStop(1, "rgba(" + rgb + ",0)");
+    c.fillStyle = g; c.fillRect(0, 0, 64, 64);
+    return s;
+  }
+  var PALE = sprite("244,236,222"), WARM = sprite("255,204,138"), BRIGHT = sprite("255,238,206"), DEEP = sprite("255,170,90");
+
+  function newDust(anyZ){
+    return {
+      x: (Math.random() * 2 - 1) * 1.7, y: (Math.random() * 2 - 1) * 1.7,
+      z: anyZ ? .25 + Math.random() * 1.45 : 1.7,
+      v: .018 + Math.random() * .03, r: .5 + Math.pow(Math.random(), 2) * 1.5,
+      a: .35 + Math.random() * .55, tw: Math.random() * 6.283, twS: .4 + Math.random() * 1.2,
+      sw: Math.random() * 6.283, img: Math.random() < .66 ? WARM : PALE
+    };
+  }
+  function newStar(){
+    return {
+      x: (Math.random() * 2 - 1) * 2.6, y: (Math.random() * 2 - 1) * 2.6, z: 2.6 + Math.random() * 2.4,
+      r: .35 + Math.random() * .7, a: .25 + Math.random() * .5,
+      tw: Math.random() * 6.283, twS: .3 + Math.random() * 1.6, img: Math.random() < .3 ? WARM : PALE
+    };
+  }
+  function resize(){
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight; F = Math.max(W, H) * .55;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var small = W * H < 500000, k = reduce ? .45 : 1;
+    var nd = Math.round((small ? 80 : 130) * k), ns = Math.round((small ? 110 : 190) * k);
+    while (dust.length < nd) dust.push(newDust(true)); dust.length = nd;
+    while (stars.length < ns) stars.push(newStar()); stars.length = ns;
+    ringAt = 0;
+  }
+
+  /* the viewer: a slow drift, plus mouse or phone tilt */
+  var aim = { x: 0, y: 0 }, look = { x: 0, y: 0 };
+  window.addEventListener("pointermove", function(e){
+    if (e.pointerType !== "mouse") return;
+    aim.x = Math.max(-1, Math.min(1, (e.clientX / W) * 2 - 1));
+    aim.y = Math.max(-1, Math.min(1, (e.clientY / H) * 2 - 1));
+  }, { passive: true });
+  if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission !== "function"){
+    var base = null;
+    window.addEventListener("deviceorientation", function(e){
+      if (e.gamma == null || e.beta == null) return;
+      if (!base) base = { g: e.gamma, b: e.beta };
+      aim.x = Math.max(-1, Math.min(1, (e.gamma - base.g) / 22));
+      aim.y = Math.max(-1, Math.min(1, (e.beta - base.b) / 22));
+    }, { passive: true });
+  }
+
+  function emitEmber(isWarm){
+    var ang = arcAngle(), r = ring.r * (1 + Math.random() * .035);
+    var out = 5 + Math.random() * 13, side = (Math.random() - .5) * 8;
+    embers.push({
+      x: ring.x + Math.cos(ang) * r, y: ring.y + Math.sin(ang) * r,
+      vx: Math.cos(ang) * out - Math.sin(ang) * side, vy: Math.sin(ang) * out + Math.cos(ang) * side - 5,
+      life: 0, max: 2.6 + Math.random() * 3.4, r: .5 + Math.random() * 1.1, ph: Math.random() * 6.283,
+      img: isWarm || Math.random() < .35 ? BRIGHT : (Math.random() < .5 ? WARM : DEEP)
+    });
+  }
+  function burst(count, isWarm){
+    for (var i = 0; i < count; i++){
+      var ang = arcAngle(), sp = 20 + Math.random() * 95;
+      sparks.push({
+        x: ring.x + Math.cos(ang) * ring.r, y: ring.y + Math.sin(ang) * ring.r,
+        vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 10,
+        r: .6 + Math.random() * 1.6, life: 0, max: 2.2 + Math.random() * 2.8,
+        img: isWarm ? (Math.random() < .55 ? BRIGHT : WARM) : WARM
+      });
+    }
+  }
+
+  var emitAcc = 0;
+  function drawSky(t, dt){
+    var sec = t / 1000, slow = reduce ? .3 : 1;
+    look.x += (aim.x - look.x) * (1 - Math.pow(.06, dt));
+    look.y += (aim.y - look.y) * (1 - Math.pow(.06, dt));
+    var camX = (reduce ? 0 : .07 * Math.sin(sec * .031)) + .14 * look.x;
+    var camY = (reduce ? 0 : .05 * Math.sin(sec * .023 + 1)) + .1 * look.y;
+    var cx = W / 2, cy = H * .42;
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.globalCompositeOperation = "lighter";
+
+    for (var i = 0; i < stars.length; i++){
+      var s = stars[i];
+      var sx = cx + (s.x - camX) * F / s.z, sy = cy + (s.y - camY) * F / s.z;
+      if (sx < -10 || sx > W + 10 || sy < -10 || sy > H + 10) continue;
+      ctx.globalAlpha = s.a * (.45 + .55 * Math.sin(s.tw + sec * s.twS) * .5 + .275);
+      var ss = s.r * 6;
+      ctx.drawImage(s.img, sx - ss / 2, sy - ss / 2, ss, ss);
+    }
+    for (var j = 0; j < dust.length; j++){
+      var d = dust[j];
+      d.z -= d.v * dt * slow;
+      d.y -= .006 * dt * slow;
+      var wob = Math.sin(sec * .3 + d.sw) * .012;
+      if (d.z < .2){ dust[j] = newDust(false); continue; }
+      var px = cx + (d.x + wob - camX) * F / d.z, py = cy + (d.y - camY) * F / d.z;
+      if (px < -40 || px > W + 40 || py < -40 || py > H + 40){ if (d.z < 1.2) { dust[j] = newDust(false); } continue; }
+      var near = d.z < .5 ? (d.z - .2) / .3 : 1, far = d.z > 1.4 ? (1.7 - d.z) / .3 : 1;
+      ctx.globalAlpha = Math.max(0, d.a * near * far * (.6 + .4 * Math.sin(d.tw + sec * d.twS)));
+      var size = d.r * 7 / d.z;
+      ctx.drawImage(d.img, px - size / 2, py - size / 2, size, size);
+    }
+
+    /* embers rising from the bright arcs */
+    if (!reduce && ring.r > 0){
+      emitAcc += dt * (W * H < 500000 ? 6 : 9) * (1 + 1.5 * warm);
+      while (emitAcc > 1){ emitEmber(warm > .3); emitAcc -= 1; }
+    }
+    for (var e = embers.length - 1; e >= 0; e--){
+      var m = embers[e];
+      m.life += dt;
+      if (m.life > m.max){ embers.splice(e, 1); continue; }
+      m.vx += Math.sin(sec * 1.3 + m.ph) * 6 * dt; m.vy -= 3 * dt;
+      m.x += m.vx * dt; m.y += m.vy * dt;
+      var k = m.life / m.max, al = k < .15 ? k / .15 : Math.pow(1 - (k - .15) / .85, 1.4);
+      ctx.globalAlpha = al * .85;
+      var es = m.r * 7;
+      ctx.drawImage(m.img, m.x - es / 2, m.y - es / 2, es, es);
+    }
+    for (var q = sparks.length - 1; q >= 0; q--){
+      var p = sparks[q];
+      p.life += dt;
+      if (p.life > p.max){ sparks.splice(q, 1); continue; }
+      var drag = Math.pow(.25, dt);
+      p.vx *= drag; p.vy = p.vy * drag - 6 * dt;
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      var kk = p.life / p.max, aa = (kk < .12 ? kk / .12 : 1 - (kk - .12) / .88) * .9;
+      ctx.globalAlpha = Math.max(0, aa);
+      var sz = p.r * 8;
+      ctx.drawImage(p.img, p.x - sz / 2, p.y - sz / 2, sz, sz);
+    }
+    ctx.globalAlpha = 1;
+    return { lx: look.x, ly: look.y, sec: sec };
+  }
 
   function ripple(isWarm){
     var el = document.createElement("span");
@@ -306,117 +566,114 @@ dialog[open]{animation:rise .5s cubic-bezier(.2,.7,.2,1)}
     el.addEventListener("animationend", function(){ el.remove(); });
   }
 
-  /* motes of light */
-  var cv = document.getElementById("motes"), ctx = cv.getContext("2d");
-  var W = 0, H = 0, dpr = 1, motes = [], sparks = [];
-  function sprite(rgb){
-    var s = document.createElement("canvas"); s.width = s.height = 64;
-    var c = s.getContext("2d"), gr = c.createRadialGradient(32, 32, 0, 32, 32, 32);
-    gr.addColorStop(0, "rgba(" + rgb + ",1)");
-    gr.addColorStop(.18, "rgba(" + rgb + ",.75)");
-    gr.addColorStop(.45, "rgba(" + rgb + ",.16)");
-    gr.addColorStop(1, "rgba(" + rgb + ",0)");
-    c.fillStyle = gr; c.fillRect(0, 0, 64, 64);
-    return s;
-  }
-  var PALE = sprite("244,236,222"), WARM = sprite("255,206,140"), BRIGHT = sprite("255,236,204");
-  function mote(anyY){
-    return {
-      x: Math.random() * W, y: anyY ? Math.random() * H : H + 12,
-      r: .45 + Math.pow(Math.random(), 2.2) * 1.9,
-      vy: -(3 + Math.random() * 11), vx: (Math.random() - .5) * 2.4,
-      sw: Math.random() * 6.283, swS: .15 + Math.random() * .35, swA: 3 + Math.random() * 9,
-      a: .22 + Math.random() * .55, tw: Math.random() * 6.283, twS: .5 + Math.random() * 1.4,
-      img: Math.random() < .68 ? WARM : PALE
-    };
-  }
-  function resize(){
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    W = window.innerWidth; H = window.innerHeight;
-    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    var n = Math.round(Math.min(120, Math.max(42, W * H / 11000)) * (reduce ? .45 : 1));
-    while (motes.length < n) motes.push(mote(true));
-    motes.length = n;
-  }
-  function centre(){
-    var r = altar.getBoundingClientRect();
-    return { x: r.left + r.width / 2, y: r.top + r.height / 2, s: r.width };
-  }
-  function burst(count, isWarm){
-    var c = centre();
-    for (var i = 0; i < count; i++){
-      var ang = Math.random() * 6.283, sp = 18 + Math.random() * 90;
-      sparks.push({
-        x: c.x + Math.cos(ang) * c.s * .4, y: c.y + Math.sin(ang) * c.s * .4,
-        vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 12,
-        r: .6 + Math.random() * 1.6, life: 0, max: 2.4 + Math.random() * 2.6,
-        img: isWarm ? (Math.random() < .55 ? BRIGHT : WARM) : WARM
-      });
-    }
-  }
-  function drawMotes(t, dt){
-    ctx.clearRect(0, 0, W, H);
-    ctx.globalCompositeOperation = "lighter";
-    var sec = t / 1000, slow = reduce ? .35 : 1;
-    for (var i = 0; i < motes.length; i++){
-      var m = motes[i];
-      m.y += m.vy * dt * slow;
-      m.x += (m.vx + Math.cos(sec * m.swS + m.sw) * m.swA * .15) * dt * slow;
-      if (m.y < -16 || m.x < -16 || m.x > W + 16){ motes[i] = mote(false); continue; }
-      var a = m.a * (.55 + .45 * Math.sin(m.tw + sec * m.twS));
-      var s = m.r * 7;
-      ctx.globalAlpha = a;
-      ctx.drawImage(m.img, m.x - s / 2, m.y - s / 2, s, s);
-    }
-    for (var j = sparks.length - 1; j >= 0; j--){
-      var p = sparks[j];
-      p.life += dt;
-      if (p.life > p.max){ sparks.splice(j, 1); continue; }
-      var drag = Math.pow(.25, dt);
-      p.vx *= drag; p.vy = p.vy * drag - 6 * dt;
-      p.x += p.vx * dt; p.y += p.vy * dt;
-      var k = p.life / p.max, al = (k < .12 ? k / .12 : 1 - (k - .12) / .88) * .9;
-      var sz = p.r * 8;
-      ctx.globalAlpha = Math.max(0, al);
-      ctx.drawImage(p.img, p.x - sz / 2, p.y - sz / 2, sz, sz);
-    }
-    ctx.globalAlpha = 1;
-  }
-
   function frame(now){
     if (!running) return;
     var dt = Math.min(.05, (now - last) / 1000); last = now;
     var t = now - started;
+    measure(now);
     var phase = (t % BREATH) / BREATH;
-    var depth = reduce ? .35 : 1;
-    var b = (.5 - .5 * Math.cos(phase * 6.2832)) * depth;
+    var b = (.5 - .5 * Math.cos(phase * 6.2832)) * (reduce ? .35 : 1);
     if (!reduce && t > 2600 && lastPhase < .5 && phase >= .5) ripple(false);
     lastPhase = phase;
     warm += (warmTarget - warm) * (1 - Math.pow(.18, dt));
-    var f = reduce ? 0 : .028 * Math.sin(t / 370) + .018 * Math.sin(t / 1130 + 1.7);
+    var f = reduce ? 0 : .026 * Math.sin(t / 370) + .017 * Math.sin(t / 1130 + 1.7) + .01 * Math.sin(t / 97);
+    var v = drawSky(t, dt);
+    var rx = reduce ? 0 : -7 * v.ly + 2.2 * Math.sin(v.sec / 9.1);
+    var ry = reduce ? 0 : 8 * v.lx + 2.6 * Math.cos(v.sec / 11.3);
+    var fy = reduce ? 0 : 4 * Math.sin(v.sec / 6.2);
     root.style.setProperty("--b", b.toFixed(4));
     root.style.setProperty("--warm", warm.toFixed(4));
     root.style.setProperty("--f", f.toFixed(4));
-    drawMotes(t, dt);
+    root.style.setProperty("--rx", rx.toFixed(2) + "deg");
+    root.style.setProperty("--ry", ry.toFixed(2) + "deg");
+    root.style.setProperty("--fy", fy.toFixed(2) + "px");
     requestAnimationFrame(frame);
   }
 
-  altar.addEventListener("pointerdown", function(){ ripple(false); burst(14, false); });
+  altar.addEventListener("pointerdown", function(){ ringAt = 0; measure(performance.now()); ripple(false); burst(16, false); });
 
   var response = document.getElementById("response");
   document.getElementById("answer").addEventListener("click", function(){
     response.classList.add("answered");
     this.classList.add("given");
+    ringAt = 0; measure(performance.now());
     warmTarget = 1;
     ripple(true);
     setTimeout(function(){ ripple(true); }, 420);
-    burst(reduce ? 16 : 48, true);
+    burst(reduce ? 16 : 56, true);
     if (navigator.vibrate) { try { navigator.vibrate(14); } catch (e) {} }
     clearTimeout(warmTimer);
     warmTimer = setTimeout(function(){ warmTarget = 0; }, 5400);
   });
 
+  /* ---------- the chant ---------- */
+  var audio = document.getElementById("chant"), btn = document.getElementById("sound");
+  var VOL = .55, actx = null, gain = null, wantSound = true, playing = false, pausedByHide = false;
+  function setState(state){
+    btn.classList.remove("idle", "on", "off"); btn.classList.add(state);
+    var on = state === "on";
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+    btn.setAttribute("aria-label", on ? "Mute the chant" : "Play the chant");
+  }
+  function ramp(to, secs){
+    if (gain){
+      var n = actx.currentTime;
+      gain.gain.cancelScheduledValues(n);
+      gain.gain.setValueAtTime(gain.gain.value, n);
+      gain.gain.linearRampToValueAtTime(to, n + secs);
+    } else {
+      var from = audio.volume, t0 = performance.now();
+      (function step(){
+        var k = Math.min(1, (performance.now() - t0) / (secs * 1000));
+        audio.volume = from + (to - from) * k;
+        if (k < 1) requestAnimationFrame(step);
+      })();
+    }
+  }
+  function wire(){                       /* Web Audio gives a smooth fade on every phone, iPhone included */
+    if (actx) return;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    try {
+      actx = new AC();
+      var src = actx.createMediaElementSource(audio);
+      gain = actx.createGain(); gain.gain.value = 0;
+      src.connect(gain); gain.connect(actx.destination);
+    } catch (e) { actx = null; gain = null; }
+  }
+  function startSound(fromGesture){
+    if (fromGesture) wire();
+    if (actx && actx.state === "suspended") actx.resume();
+    if (!gain) audio.volume = 0;
+    var p = audio.play();
+    var ok = function(){ playing = true; setState("on"); ramp(VOL, 3.5); };
+    if (p && p.then) p.then(ok, function(){ playing = false; if (wantSound) setState("idle"); });
+    else ok();
+  }
+  function stopSound(){
+    playing = false; setState("off"); ramp(0, .7);
+    setTimeout(function(){ if (!playing) audio.pause(); }, 750);
+  }
+  btn.addEventListener("click", function(e){
+    e.stopPropagation();
+    if (playing){ wantSound = false; stopSound(); }
+    else { wantSound = true; startSound(true); }
+  });
+  function firstTouch(e){
+    if (e.target === btn || btn.contains(e.target)) return;
+    document.removeEventListener("pointerdown", firstTouch, true);
+    document.removeEventListener("keydown", firstTouch, true);
+    if (wantSound && !playing) startSound(true);
+  }
+  audio.addEventListener("error", function(){ btn.hidden = true; }, { once: true });
+  if (audio.getAttribute("src")){
+    btn.hidden = false;
+    document.addEventListener("pointerdown", firstTouch, true);
+    document.addEventListener("keydown", firstTouch, true);
+    startSound(false);                   /* most browsers will refuse until the first tap; then the tap starts it */
+  }
+
+  /* ---------- about ---------- */
   var about = document.getElementById("about");
   document.getElementById("aboutOpen").addEventListener("click", function(){
     if (typeof about.showModal === "function") about.showModal(); else about.setAttribute("open", "");
@@ -427,10 +684,16 @@ dialog[open]{animation:rise .5s cubic-bezier(.2,.7,.2,1)}
   about.addEventListener("click", function(e){ if (e.target === about) about.close(); });
 
   document.addEventListener("visibilitychange", function(){
-    if (document.hidden){ running = false; }
-    else if (!running){ running = true; last = performance.now(); requestAnimationFrame(frame); }
+    if (document.hidden){
+      running = false;
+      if (playing){ pausedByHide = true; audio.pause(); playing = false; }
+    } else {
+      if (!running){ running = true; last = performance.now(); requestAnimationFrame(frame); }
+      if (pausedByHide && wantSound){ pausedByHide = false; startSound(false); }
+    }
   });
   window.addEventListener("resize", resize);
+  window.addEventListener("scroll", function(){ ringAt = 0; }, { passive: true });
   resize();
   setTimeout(function(){ if (!reduce) ripple(false); }, 2200);
   requestAnimationFrame(frame);
